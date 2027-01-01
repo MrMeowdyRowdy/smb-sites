@@ -22,6 +22,14 @@ describe('validateBooking', () => {
     const r = validateBooking({ ...good, service: 'x', phone: 'abc', time: '08:00' }, rules);
     expect(r).toEqual({ ok: false, errors: { service: 'invalid', phone: 'invalid', time: 'unavailable' } });
   });
+  it('refuses a phone padded past 25 characters, however few digits it has', () => {
+    expect(validateBooking({ ...good, phone: `0996389675${'-'.repeat(15)}` }, rules).ok).toBe(true);
+    expect(validateBooking({ ...good, phone: `0996389675${'-'.repeat(16)}` }, rules)).toEqual({ ok: false, errors: { phone: 'invalid' } });
+  });
+  it('refuses control characters in the name and an impossible month', () => {
+    expect(validateBooking({ ...good, name: 'Ana\u0000Pérez' }, rules)).toEqual({ ok: false, errors: { name: 'invalid' } });
+    expect(validateBooking({ ...good, date: '2026-13-01' }, rules)).toEqual({ ok: false, errors: { time: 'unavailable' } });
+  });
   it('does not throw on non-object input or non-string fields', () => {
     expect(validateBooking(null, rules).ok).toBe(false);
     expect(validateBooking({ ...good, name: 42 }, rules)).toMatchObject({ ok: false, errors: { name: 'required' } });
