@@ -1,8 +1,7 @@
-import type { Metadata } from 'next';
 import { QrView } from '@/views/QrView';
-import { pageMetadata } from '@/seo';
+import { innerMetadata } from '@/seo';
 
-export const metadata: Metadata = pageMetadata('qr', 'en');
+export const generateMetadata = innerMetadata('qr', 'en');
 
 export default function Page() {
   return <QrView locale="en" />;

@@ -1,8 +1,7 @@
-import type { Metadata } from 'next';
 import { QualityView } from '@/views/QualityView';
-import { pageMetadata } from '@/seo';
+import { innerMetadata } from '@/seo';
 
-export const metadata: Metadata = pageMetadata('quality', 'es');
+export const generateMetadata = innerMetadata('quality', 'es');
 
 export default function Page() {
   return <QualityView locale="es" />;

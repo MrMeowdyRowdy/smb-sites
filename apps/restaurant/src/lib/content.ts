@@ -4,7 +4,9 @@ import creditsJson from '../../content/credits.json';
 import type { Locale } from '@smb/i18n';
 import { validateCredits, validateMenu, validateSite } from './validate';
 
-export type L10n = { es: string; en: string };
+import type { L10n } from './pick';
+
+export { pick, type L10n } from './pick';
 export type Menu = {
   categories: { id: string; name: L10n }[];
   items: { id: string; category: string; name: L10n; description: L10n; price: number; tags: string[]; available: boolean; /** file name in public/photos when it differs from the id */ photo?: string }[];
@@ -27,7 +29,6 @@ if (errors.length) throw new Error(`Invalid content:\n- ${errors.join('\n- ')}`)
 export { site, menu, credits };
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 export const abs = (path: string) => siteUrl + path;
-export const pick = (v: L10n, locale: Locale) => v[locale];
 
 /** Thousands separator by language; Intl skips it for 4-digit Spanish numbers. */
 export const thousands = (n: number, locale: Locale) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'es' ? '.' : ',');

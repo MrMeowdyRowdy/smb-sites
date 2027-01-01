@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { type Locale, formatUsd, pathFor } from '@smb/i18n';
 import { type OrderMode, orderMessage, waLink } from '@smb/ui/whatsapp';
 import { ui } from '../copy';
-import { type Menu, pick } from '../lib/content';
+import type { Menu } from '../lib/content';
+import { pick } from '../lib/pick';
 
 const KEY = 'neblina-cart';
 type Cart = Record<string, number>;
@@ -25,6 +26,8 @@ export function MenuBrowser({ menu, phone, locale, art }: { menu: Menu; phone: s
   const [asking, setAsking] = useState(false);
   const [active, setActive] = useState(menu.categories[0].id);
   const tabsRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
 
   // The cart is read after hydration so the static HTML and the first client render match.
   useEffect(() => {
@@ -67,6 +70,19 @@ export function MenuBrowser({ menu, phone, locale, art }: { menu: Menu; phone: s
     const el = row?.querySelector<HTMLElement>('[aria-current="true"]');
     if (row && el && row.scrollWidth > row.clientWidth) row.scrollTo({ left: el.offsetLeft - 24 });
   }, [active]);
+
+  // Opening or closing the question replaces the focused button; without this, keyboard focus falls back to the top of the page.
+  useEffect(() => {
+    if (asking) barRef.current?.querySelector<HTMLElement>('.choice')?.focus();
+    else if (opened.current) barRef.current?.querySelector<HTMLElement>('.btn')?.focus();
+    opened.current = asking;
+  }, [asking]);
+
+  /** Taking off the last unit removes the minus button, so focus moves to the plus next to it first. */
+  const takeOne = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (cart[id] === 1) e.currentTarget.parentElement?.querySelector<HTMLElement>('.step-add')?.focus();
+    change(id, -1);
+  };
 
   const change = (id: string, delta: number) =>
     setCart((c) => {
@@ -137,7 +153,7 @@ export function MenuBrowser({ menu, phone, locale, art }: { menu: Menu; phone: s
                         <div className="stepper" data-on={qty > 0 ? '' : undefined}>
                           {qty > 0 && (
                             <>
-                              <button type="button" className="step" data-testid={`remove-${i.id}`} onClick={() => change(i.id, -1)} aria-label={`${u.order.remove}: ${pick(i.name, locale)}`}>
+                              <button type="button" className="step" data-testid={`remove-${i.id}`} onClick={(e) => takeOne(i.id, e)} aria-label={`${u.order.remove}: ${pick(i.name, locale)}`}>
                                 <span aria-hidden="true">&minus;</span>
                               </button>
                               <span key={qty} className="qty num" aria-label={u.order.qty} data-testid={`qty-${i.id}`}>
@@ -166,7 +182,7 @@ export function MenuBrowser({ menu, phone, locale, art }: { menu: Menu; phone: s
       </div>
       </div>
 
-      <div className="orderbar" role="region" aria-label={u.order.title} data-asking={asking && count > 0 ? '' : undefined}>
+      <div className="orderbar" role="region" ref={barRef} aria-label={u.order.title} data-asking={asking && count > 0 ? '' : undefined}>
         {asking && count > 0 ? (
           <div className="ask">
             <p className="ask-q">{u.order.ask}</p>
@@ -182,7 +198,7 @@ export function MenuBrowser({ menu, phone, locale, art }: { menu: Menu; phone: s
           </div>
         ) : (
           <>
-            <p className="ob-sum">
+            <p className="ob-sum" role="status">
               <span>{count > 0 ? (count === 1 ? u.order.item : u.order.items).replace('{n}', String(count)) : u.order.empty}</span>
               <span className="ob-total">
                 {u.order.total} <strong className="num" data-testid="total">{formatUsd(cents / 100, locale)}</strong>
