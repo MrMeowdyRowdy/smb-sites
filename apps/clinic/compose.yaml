@@ -22,13 +22,15 @@ services:
       DATABASE_URL: postgres://clinic:${POSTGRES_PASSWORD:-clinic}@db:5432/clinic
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-local}
       SESSION_SECRET: ${SESSION_SECRET:-local-session-secret-not-for-production}
+      SITE_URL: ${SITE_URL:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     depends_on: { db: { condition: service_healthy } }
     restart: "no"
 
   app:
     image: clinic:local
     environment: *app-env
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
