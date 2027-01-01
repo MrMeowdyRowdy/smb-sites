@@ -14,6 +14,9 @@ for (const r of routes) {
       await expect(page.getByRole('contentinfo')).toContainText(r.lang === 'es' ? 'negocio ficticio' : 'fictional business');
       await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+      // A shared link shows a picture on every page, and the picture exists.
+      const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+      expect((await page.request.get(new URL(og!).pathname)).status()).toBe(200);
     });
 
     test('axe: no WCAG 2.1 AA violations', async ({ page }, info) => {
@@ -67,6 +70,20 @@ test('cart builds the expected wa.me order link and survives a reload', async ({
 
   await page.reload();
   await expect(page.getByTestId('qty-cafe-pasado')).toHaveText('2');
+});
+
+test('ordering by keyboard keeps the focus where the action is', async ({ page }) => {
+  await page.goto('/menu/');
+  await page.getByTestId('add-espresso').click();
+  await page.getByTestId('order-open').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('order-link-takeaway')).toBeFocused();
+  await page.getByRole('button', { name: 'Volver al pedido' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('order-open')).toBeFocused();
+  await page.getByTestId('remove-espresso').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('add-espresso')).toBeFocused();
 });
 
 test('the Escríbenos arrow opens WhatsApp in a new tab', async ({ page, context }) => {

@@ -4,7 +4,11 @@ export type Hours = Record<string, [string, string] | null>;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export const isDate = (s: string): boolean => DATE_RE.test(s) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s);
+export function isDate(s: string): boolean {
+  if (!DATE_RE.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s); // month 13 is an Invalid Date; 30 February rolls over
+}
 export const isTime = (s: string): boolean => TIME_RE.test(s);
 
 export const weekday = (date: string): number => new Date(`${date}T00:00:00Z`).getUTCDay();

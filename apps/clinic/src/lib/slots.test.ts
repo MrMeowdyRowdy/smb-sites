@@ -38,6 +38,8 @@ describe('isBookable', () => {
 describe('dates', () => {
   it('rejects impossible dates', () => {
     expect(isDate('2026-02-30')).toBe(false);
+    expect(isDate('2026-13-01')).toBe(false);
+    expect(isDate('2026-01-45')).toBe(false);
     expect(isDate('2026-10-21')).toBe(true);
   });
   it('adds days across month ends and finds the weekday', () => {

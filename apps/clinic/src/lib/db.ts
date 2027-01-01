@@ -4,7 +4,11 @@ import pg from 'pg';
 const g = globalThis as unknown as { __clinicPool?: pg.Pool };
 
 export function pool(): pg.Pool {
-  g.__clinicPool ??= new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5, connectionTimeoutMillis: 3000 });
+  if (!g.__clinicPool) {
+    g.__clinicPool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5, connectionTimeoutMillis: 3000 });
+    // An idle connection can drop at any time (database restart). Without a listener that is an uncaught exception; the pool reconnects by itself.
+    g.__clinicPool.on('error', (err) => console.error(`idle database connection lost: ${err.message}`));
+  }
   return g.__clinicPool;
 }
 

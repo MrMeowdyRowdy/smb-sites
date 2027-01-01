@@ -4,14 +4,15 @@ import { useEffect } from 'react';
 import * as rt from '../motion/runtime';
 
 /**
- * The motion layer. On mount: the reveal watcher and the at-rest signal (no requests). After the load event and an idle moment:
+ * The motion layer. On mount: the reveal watcher and, under automation, the at-rest signal (no requests). After the load event and an idle moment:
  * GSAP, ScrollTrigger and the beat modules, so no motion chunk is requested before first paint (Lighthouse counts those toward LCP).
  * Nothing is hidden without JS, and with reduced motion every beat shows its end state.
  */
 export function Motion() {
   useEffect(() => {
     rt.watch();
-    const stopSettle = rt.settle();
+    // Ten checks a second for as long as the page is open: only for the capture scripts that wait on it, never for a visitor.
+    const stopSettle = navigator.webdriver ? rt.settle() : () => {};
     // Skip the arrival on the first interaction.
     const skip = () => document.documentElement.removeAttribute('data-arrive');
     const kinds = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
@@ -25,9 +26,6 @@ export function Motion() {
         import('gsap/ScrollTrigger'),
         import('../motion/cover'),
         import('../motion/origin'),
-        import('../motion/menuBand'),
-        import('../motion/hoy'),
-        import('../motion/visit'),
         import('../motion/close'),
         import('../motion/menuPage'),
       ]);

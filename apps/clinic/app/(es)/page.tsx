@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import { bookingMetadata } from '@/seo';
 import { BookingView } from '@/views/BookingView';
 
-export const metadata: Metadata = { title: 'Reserva tu cita | Dental Alameda' };
 export const dynamic = 'force-dynamic';
+export const generateMetadata = () => bookingMetadata('es');
 
 export default function Page() {
   return <BookingView locale="es" />;

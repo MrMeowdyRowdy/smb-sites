@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN_PASSWORD, book, weekdayAhead } from './helpers';
+import { ADMIN_PASSWORD, book, freeDay } from './helpers';
 
 test('admin sees upcoming appointments and cancels one, which frees the slot', async ({ page, request }) => {
-  const date = weekdayAhead(5);
-  const name = 'Paciente Admin';
+  const date = await freeDay(request, '14:00');
+  const name = `Paciente Admin ${date}`;
   expect((await book(request, date, '14:00', name)).status()).toBe(201);
 
   await page.goto('/admin');
@@ -37,4 +37,25 @@ test('the admin cookie is httpOnly', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'Citas próximas' })).toBeVisible();
   const c = (await context.cookies()).find((x) => x.name === 'clinic_admin');
   expect(c?.httpOnly).toBe(true);
+});
+
+test('cancelling an unknown appointment is a 404, cancelling twice is not an error', async ({ page, request }) => {
+  const date = await freeDay(request, '16:30');
+  const { id } = await (await book(request, date, '16:30', 'Doble clic')).json();
+  const cancel = (x: string) => page.request.post(`/api/admin/appointments/${x}/cancel`, { maxRedirects: 0 });
+  await page.request.post('/api/admin/login', { form: { password: ADMIN_PASSWORD } });
+  expect((await cancel('00000000-0000-0000-0000-000000000000')).status()).toBe(404);
+  expect((await cancel(id)).status()).toBe(303);
+  expect((await cancel(id)).status()).toBe(303);
+
+  // The patient's page says it was cancelled, in the heading and the title too.
+  await page.goto(`/cita/${id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cita cancelada');
+  await expect(page).toHaveTitle('Cita cancelada | Dental Alameda');
+  await page.goto(`/en/appointment/${id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Appointment cancelled');
+});
+
+test('the login refuses an oversized body (413)', async ({ request }) => {
+  expect((await request.post('/api/admin/login', { form: { password: 'x'.repeat(10_000) }, maxRedirects: 0 })).status()).toBe(413);
 });

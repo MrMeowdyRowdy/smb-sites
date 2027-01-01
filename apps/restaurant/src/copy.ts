@@ -40,7 +40,7 @@ export type UiCopy = {
   close: { invite: string; cta: string; links: string; legal: string; disclosure: string; terrain: string; adapted: string; credited: string };
   menuPage: {
     h1: string; intro: string; pour: string; tabs: string; add: string; unavailable: string; qrLink: string; tags: Record<string, string>;
-    order: { title: string; empty: string; total: string; cta: string; remove: string; qty: string; items: string; ask: string; takeaway: string; here: string; back: string };
+    order: { title: string; empty: string; total: string; cta: string; remove: string; qty: string; item: string; items: string; ask: string; takeaway: string; here: string; back: string };
   };
   qrPage: { h1: string; lead: string; alt: string; print: string };
 };
@@ -81,7 +81,7 @@ export const ui: Record<Locale, UiCopy> = {
       pour: 'Café filtrado en una cafetera de vidrio',
       tabs: 'Categorías', add: 'Agregar', unavailable: 'Agotado', qrLink: 'Versión imprimible con código QR',
       tags: { vegetarian: 'Vegetariano', vegan: 'Vegano', 'gluten-free': 'Sin gluten' },
-      order: { title: 'Tu pedido', empty: 'Aún no has agregado nada.', total: 'Total', cta: 'Pedir por WhatsApp', remove: 'Quitar uno', qty: 'Cantidad', items: '{n} productos', ask: '¿Para llevar o aquí?', takeaway: 'Para llevar', here: 'Aquí', back: 'Volver al pedido' },
+      order: { title: 'Tu pedido', empty: 'Aún no has agregado nada.', total: 'Total', cta: 'Pedir por WhatsApp', remove: 'Quitar uno', qty: 'Cantidad', item: '{n} producto', items: '{n} productos', ask: '¿Para llevar o aquí?', takeaway: 'Para llevar', here: 'Aquí', back: 'Volver al pedido' },
     },
     qrPage: { h1: 'Menú con código QR', lead: 'Escanea el código para abrir el menú en tu teléfono.', alt: 'Código QR que lleva al menú', print: 'Para imprimir: usa la función de imprimir del navegador (Ctrl+P).' },
   },
@@ -119,7 +119,7 @@ export const ui: Record<Locale, UiCopy> = {
       pour: 'Filter coffee in a glass pour-over',
       tabs: 'Categories', add: 'Add', unavailable: 'Sold out', qrLink: 'Printable version with QR code',
       tags: { vegetarian: 'Vegetarian', vegan: 'Vegan', 'gluten-free': 'Gluten-free' },
-      order: { title: 'Your order', empty: 'Nothing added yet.', total: 'Total', cta: 'Order on WhatsApp', remove: 'Remove one', qty: 'Quantity', items: '{n} items', ask: 'Take away or eat here?', takeaway: 'Take away', here: 'Eat here', back: 'Back to order' },
+      order: { title: 'Your order', empty: 'Nothing added yet.', total: 'Total', cta: 'Order on WhatsApp', remove: 'Remove one', qty: 'Quantity', item: '{n} item', items: '{n} items', ask: 'Take away or eat here?', takeaway: 'Take away', here: 'Eat here', back: 'Back to order' },
     },
     qrPage: { h1: 'QR menu', lead: 'Scan the code to open the menu on your phone.', alt: 'QR code leading to the menu', print: 'To print: use the browser print function (Ctrl+P).' },
   },

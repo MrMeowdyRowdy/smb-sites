@@ -1,9 +1,11 @@
-import type { Metadata } from 'next';
-import { ConfirmationView } from '@/views/ConfirmationView';
+import { ConfirmationView, confirmationMetadata } from '@/views/ConfirmationView';
 
-export const metadata: Metadata = { title: 'Appointment confirmed | Dental Alameda', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }> };
+
+export const generateMetadata = async ({ params }: Props) => confirmationMetadata('en', (await params).id);
+
+export default async function Page({ params }: Props) {
   return <ConfirmationView locale="en" id={(await params).id} />;
 }

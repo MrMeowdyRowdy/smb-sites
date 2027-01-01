@@ -33,6 +33,7 @@ npm run dev -w apps/clinic
 | `ADMIN_PASSWORD` | yes | Admin password. Unset means nobody can log in. |
 | `SESSION_SECRET` | yes | HMAC key for the admin cookie, 16+ characters. Unset or shorter means admin login returns 500. |
 | `COOKIE_SECURE` | no | `true` adds the `Secure` flag; set it behind TLS (the local stack is plain HTTP) |
+| `SITE_URL` | no | Public address, e.g. `https://clinic.example.com`. Set it where the site is public: canonical and hreflang links are left out without it. |
 | `PORT`, `HOSTNAME` | no | Server bind; the image uses `3000` and `0.0.0.0` |
 
 Opening hours, the services and prices live in `content/clinic.json`. The clock is Quito time (`America/Guayaquil`).
@@ -48,7 +49,11 @@ npm run test:e2e -w apps/clinic      # starts the standalone build, migrates, re
 npm run ci -w apps/clinic            # lint, typecheck, unit, build, e2e
 ```
 
-The e2e run empties the `appointments` table of the database in `DATABASE_URL`. To run the same specs against an instance that is already up (compose, a cluster), set `E2E_BASE_URL=http://host:port` and `ADMIN_PASSWORD`; nothing is started or reset then. Behind the clinic-infra ingress also set `E2E_METRICS_BLOCKED=1`, since `/api/metrics` answers 403 there.
+The e2e run empties the `appointments` table of the database in `DATABASE_URL`. Each test looks for a day on which its own times are free, so a retry or a second run does not trip over earlier bookings. To run the same specs against an instance that is already up (compose, a cluster), set `E2E_BASE_URL=http://host:port` and `ADMIN_PASSWORD`; nothing is started or reset then, and the tests that need the database directly are skipped. Behind the clinic-infra ingress also set `E2E_METRICS_BLOCKED=1`, since `/api/metrics` answers 403 there.
+
+## Security headers
+
+`next.config.ts` sets the fixed ones (`nosniff`, no framing, referrer and permissions policy). `proxy.ts` sets a Content-Security-Policy with a fresh nonce per page request. HSTS belongs to whatever terminates TLS.
 
 ## Image
 
@@ -56,4 +61,4 @@ The e2e run empties the `appointments` table of the database in `DATABASE_URL`. 
 
 ## Limits
 
-No login rate limiting, no reminders or payments, one chair (one booking per slot), admin text is Spanish only.
+No login rate limiting. Logging out clears the cookie in that browser, but a copy of it stays valid until it expires (8 hours), because sessions are signed, not stored; changing `SESSION_SECRET` ends them all. Booking is capped per phone number, not per visitor. No reminders or payments, one chair (one booking per slot), admin text is Spanish only.
