@@ -18,7 +18,7 @@ packages/ui         WhatsApp helpers and button, contact form, language switch, 
 
 ## Run it
 
-Node 20 (`nvm use`), then:
+Node 24 (`nvm use`; 22.13 is the minimum), then:
 
 ```
 npm install

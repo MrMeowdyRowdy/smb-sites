@@ -1,5 +1,5 @@
 # Build from the repo root: docker build -f apps/clinic/Dockerfile -t clinic .
-FROM node:20.19.5-alpine AS deps
+FROM node:24.24.0-alpine AS deps
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/clinic/package.json apps/clinic/
@@ -15,7 +15,7 @@ COPY apps/clinic apps/clinic
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build -w apps/clinic
 
-FROM node:20.19.5-alpine
+FROM node:24.24.0-alpine
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/clinic/.next/standalone ./

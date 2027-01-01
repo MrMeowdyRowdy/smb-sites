@@ -14,7 +14,6 @@ const need = (p) => {
 need('reports/vitest.json');
 need('reports/playwright.json');
 need('reports/axe');
-need('lhci/manifest.json');
 
 const vitest = read('reports/vitest.json');
 const pw = read('reports/playwright.json').stats;
@@ -26,7 +25,14 @@ const axe = fs
   .map((r) => ({ route: r.route, violations: r.violations.reduce((n, v) => n + v.nodes, 0) }))
   .sort((a, b) => a.route.localeCompare(b.route));
 
-const runs = read('lhci/manifest.json');
+// One manifest locally; one per page in CI, where each page is measured on its own runner. A manifest's own paths
+// belong to the machine that wrote it, so the reports are looked up next to it.
+const manifests = fs.globSync('lhci/**/manifest.json', { cwd: root });
+if (manifests.length === 0) throw new Error('quality-report: no lhci/**/manifest.json; run the checks first');
+const runs = manifests.flatMap((m) => read(m).map((r) => ({ ...r, jsonPath: path.join(root, path.dirname(m), path.basename(r.jsonPath)) })));
+const wanted = read('lighthouserc.json').ci.collect.url;
+const missing = wanted.filter((u) => !runs.some((r) => new URL(r.url).pathname === u));
+if (missing.length) throw new Error(`quality-report: no Lighthouse result for ${missing.join(', ')}`);
 const lcpOf = (r) => JSON.parse(fs.readFileSync(r.jsonPath, 'utf8')).audits['largest-contentful-paint'].numericValue;
 // Same aggregation as the lighthouserc LCP assertion: median of all runs for the URL.
 const medianLcp = (url) => {
