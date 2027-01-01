@@ -2,6 +2,7 @@ import type { Locale } from '@smb/i18n';
 
 const es = {
   title: 'Reserva tu cita',
+  description: 'Reserva en línea en Dental Alameda, clínica dental ficticia de Quito: elige servicio, día y hora. Sitio de demostración.',
   tagline: 'Elige un servicio, un día y una hora libre. Sin llamadas.',
   demo: 'Clínica ficticia de demostración. No es un negocio real.',
   hours: 'Horario: lunes a viernes 09:00 a 17:00, sábados 09:00 a 13:00.',
@@ -10,6 +11,9 @@ const es = {
   slots: 'Hora disponible',
   pickDate: 'Elige una fecha para ver las horas.',
   noSlots: 'No hay horas ese día. Prueba otra fecha.',
+  slotsError: 'No pudimos cargar las horas.',
+  retry: 'Reintentar',
+  noScript: 'Para reservar necesitas activar JavaScript en tu navegador.',
   taken: 'ocupada',
   name: 'Nombre completo',
   phone: 'Teléfono',
@@ -24,14 +28,19 @@ const es = {
   },
   confirmedTitle: 'Cita confirmada',
   confirmedIntro: 'Te esperamos. Guarda estos datos.',
+  cancelledTitle: 'Cita cancelada',
   cancelled: 'Esta cita fue cancelada.',
   labels: { service: 'Servicio', day: 'Día', time: 'Hora', name: 'Nombre', phone: 'Teléfono', code: 'Código' },
   another: 'Reservar otra cita',
   skip: 'Saltar al contenido',
+  notFoundTitle: 'Página no encontrada',
+  notFoundText: 'Esta dirección no existe o la cita ya no está disponible.',
+  notFoundBack: 'Ir a reservar una cita',
 };
 
 const en: typeof es = {
   title: 'Book your appointment',
+  description: 'Book online at Dental Alameda, a fictional dental clinic in Quito: pick a service, a day and a time. Demo site.',
   tagline: 'Pick a service, a day and a free time. No phone calls.',
   demo: 'Fictional demo clinic. Not a real business.',
   hours: 'Hours: Monday to Friday 09:00 to 17:00, Saturday 09:00 to 13:00.',
@@ -40,6 +49,9 @@ const en: typeof es = {
   slots: 'Available time',
   pickDate: 'Pick a date to see the times.',
   noSlots: 'No times that day. Try another date.',
+  slotsError: 'We could not load the times.',
+  retry: 'Try again',
+  noScript: 'Turn on JavaScript in your browser to book.',
   taken: 'taken',
   name: 'Full name',
   phone: 'Phone',
@@ -54,10 +66,14 @@ const en: typeof es = {
   },
   confirmedTitle: 'Appointment confirmed',
   confirmedIntro: 'See you then. Keep these details.',
+  cancelledTitle: 'Appointment cancelled',
   cancelled: 'This appointment was cancelled.',
   labels: { service: 'Service', day: 'Day', time: 'Time', name: 'Name', phone: 'Phone', code: 'Code' },
   another: 'Book another appointment',
   skip: 'Skip to content',
+  notFoundTitle: 'Page not found',
+  notFoundText: 'This address does not exist, or the appointment is no longer available.',
+  notFoundBack: 'Book an appointment',
 };
 
 export const copy = (l: Locale) => (l === 'es' ? es : en);
