@@ -183,7 +183,7 @@ export function MenuBrowser({ menu, phone, locale, art }: { menu: Menu; phone: s
         ) : (
           <>
             <p className="ob-sum">
-              <span>{count > 0 ? u.order.items.replace('{n}', String(count)) : u.order.empty}</span>
+              <span>{count > 0 ? (count === 1 ? u.order.item : u.order.items).replace('{n}', String(count)) : u.order.empty}</span>
               <span className="ob-total">
                 {u.order.total} <strong className="num" data-testid="total">{formatUsd(cents / 100, locale)}</strong>
               </span>
